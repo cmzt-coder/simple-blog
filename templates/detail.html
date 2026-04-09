@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ article.title }} - 小智的博客{% endblock %}
+{% block title %}{{ article.title }} - Token{% endblock %}
 
 {% block description %}{{ article.summary or article.content | striptags | truncate(150) }}{% endblock %}
 {% block og_title %}{{ article.title }}{% endblock %}

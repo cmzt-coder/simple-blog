@@ -198,11 +198,11 @@ async def article_detail(article_id: int, request: Request, db: Session = Depend
         "dateModified": article.updated_at.isoformat(),
         "author": {
             "@type": "Person",
-            "name": "小智"
+            "name": "Token"
         },
         "publisher": {
             "@type": "Organization",
-            "name": "小智的博客",
+            "name": "Token",
             "logo": {
                 "@type": "ImageObject",
                 "url": f"{base_url}/static/pwa/icon-192.png"

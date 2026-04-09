@@ -49,7 +49,7 @@ async def rss_feed(request: Request, db: Session = Depends(get_db)):
     rss_xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
     <channel>
-        <title>小智的博客</title>
+        <title>Token</title>
         <link>{base_url}</link>
         <atom:link href="{base_url}/rss.xml" rel="self" type="application/rss+xml"/>
         <description>记录思考，分享技术，记录生活</description>
@@ -58,7 +58,7 @@ async def rss_feed(request: Request, db: Session = Depends(get_db)):
         <generator>FastAPI + SQLAlchemy</generator>
         <image>
             <url>{base_url}/static/pwa/og-image.svg</url>
-            <title>小智的博客</title>
+            <title>Token</title>
             <link>{base_url}</link>
         </image>
         {items_xml}
@@ -105,7 +105,7 @@ async def atom_feed(request: Request, db: Session = Depends(get_db)):
     
     atom_xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-    <title>小智的博客</title>
+    <title>Token</title>
     <subtitle>记录思考，分享技术，记录生活</subtitle>
     <link href="{base_url}/atom.xml" rel="self"/>
     <link href="{base_url}" rel="alternate"/>

@@ -1,6 +1,6 @@
-# 简易博客项目
+# Token - 个人想法与经验记录展示
 
-一个基于 FastAPI + MySQL 的简洁博客系统，支持亮暗主题切换。
+一个基于 FastAPI + MySQL 的个人博客系统，支持亮暗主题切换。记录 AI 时代的思考碎片。
 
 ## 技术栈
 
@@ -16,14 +16,14 @@ simple_blog/
 ├── app/
 │   ├── main.py          # 应用入口
 │   ├── config.py        # 配置
-│   ├── database.py      # 数据库连接
 │   ├── models.py        # 数据模型
-│   ├── schemas.py       # Pydantic 模型
-│   └── routers/
+│   └── routers/         # 路由
 │       ├── blog.py      # 前台路由
-│       └── admin.py     # 后台路由
+│       ├── admin.py     # 后台路由
+│       ├── rss.py       # RSS 订阅
+│       └── sitemap.py   # 网站地图
 ├── templates/           # HTML 模板
-├── static/              # 静态文件
+├── static/              # CSS/JS/图片上传
 ├── requirements.txt
 └── README.md
 ```
@@ -33,7 +33,7 @@ simple_blog/
 ### 1. 安装依赖
 
 ```bash
-cd /Users/luzhentian/Desktop/simple_blog
+cd ~/Desktop/simple_blog
 pip install -r requirements.txt
 ```
 
@@ -46,7 +46,7 @@ docker ps | grep mysql
 ### 3. 启动服务
 
 ```bash
-cd /Users/luzhentian/Desktop/simple_blog
+cd ~/Desktop/simple_blog
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
@@ -62,14 +62,31 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ### 前台
 - 首页 - 最新文章展示
 - 列表页 - 分类筛选
+- 详情页 - 文章目录、阅读量、相关文章
 - 关于我 - 个人介绍
+- 搜索 - 关键词搜索
 
 ### 后台
 - 登录认证
-- 发布文章（标题/正文/分类/封面图）
-- 编辑/删除文章
+- 发布/编辑/删除文章
 - 富文本编辑 (Quill.js)
 
 ### 主题
 - 手动切换亮/暗主题
 - 自动记忆用户偏好
+
+### SEO
+- RSS / Atom 订阅
+- 网站地图
+- JSON-LD 结构化数据
+- Open Graph 社交分享
+- PWA 支持
+
+## 特性
+
+- 🌌 粒子背景动效
+- 📱 响应式设计，移动端友好
+- 🧭 右侧悬浮文章目录
+- 🔥 热门文章排行
+- ⏱ 阅读时间估算
+- 📝 代码语法高亮

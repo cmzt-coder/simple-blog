@@ -1,6 +1,6 @@
 {
-    "name": "小智的博客",
-    "short_name": "小智博客",
+    "name": "Token",
+    "short_name": "Token",
     "description": "记录思考，分享技术，记录生活",
     "start_url": "/",
     "display": "standalone",
