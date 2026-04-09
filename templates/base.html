@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}小智的博客{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">小智的博客</a>
+            <div class="nav-links">
+                <a href="/" class="nav-link">首页</a>
+                <a href="/list" class="nav-link">列表</a>
+                <a href="/about" class="nav-link">关于我</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="切换主题">
+                <span class="theme-icon">☀️</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 小智的博客. Built with ❤️ and FastAPI</p>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

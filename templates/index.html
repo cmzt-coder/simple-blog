@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 小智的博客{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>欢迎来到我的博客</h1>
+    <p>记录思考，分享技术，记录生活</p>
+</section>
+
+<section class="articles-section">
+    <h2 class="section-title">最新文章</h2>
+    <div class="articles-grid">
+        {% for article in articles %}
+        <a href="/article/{{ article.id }}" class="article-card-link">
+            <article class="article-card">
+                {% if article.cover_image %}
+                <div class="card-image">
+                    <img src="{{ article.cover_image }}" alt="{{ article.title }}">
+                </div>
+                {% endif %}
+                <div class="card-content">
+                    <span class="card-category">{{ article.category }}</span>
+                    <h3 class="card-title">{{ article.title }}</h3>
+                    <p class="card-excerpt">{{ article.content | striptags | truncate(100) }}</p>
+                    <div class="card-meta">
+                        <span class="card-date">{{ article.created_at.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                </div>
+            </article>
+        </a>
+        {% else %}
+        <div class="empty-state">
+            <p>暂无文章，<a href="/admin/login">去后台发布</a>一篇吧！</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% if articles %}
+    <div class="view-more">
+        <a href="/list" class="btn-primary">查看全部文章</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

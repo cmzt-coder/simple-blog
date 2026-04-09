@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{% if article %}编辑文章{% else %}发布文章{% endif %} - 管理后台{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <aside class="admin-sidebar">
+        <h2>管理后台</h2>
+        <nav class="admin-nav">
+            <a href="/admin/dashboard" class="admin-link">文章管理</a>
+            <a href="/admin/publish" class="admin-link {% if not article %}active{% endif %}">发布文章</a>
+            <a href="/" class="admin-link">返回前台</a>
+        </nav>
+    </aside>
+
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1 style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem;">{% if article %}编辑文章{% else %}发布文章{% endif %}</h1>
+        </div>
+
+        <form method="post" action="{% if article %}/admin/edit/{{ article.id }}{% else %}/admin/publish{% endif %}" 
+              enctype="multipart/form-data" class="edit-form">
+            <div class="form-group">
+                <label for="title">文章标题</label>
+                <input type="text" id="title" name="title" value="{{ article.title if article else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">分类</label>
+                <input type="text" id="category" name="category" value="{{ article.category if article else '' }}" 
+                       placeholder="例如: 技术、生活、随笔" required>
+            </div>
+
+            <div class="form-group">
+                <label for="cover_image">封面图片</label>
+                <input type="file" id="cover_image" name="cover_image" accept="image/*">
+                {% if article and article.cover_image %}
+                <div class="current-cover">
+                    <img src="{{ article.cover_image }}" alt="当前封面">
+                    <span>当前封面</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="content">文章内容</label>
+                <div id="editor-container">
+                    <p>{{ article.content if article else '' }}</p>
+                </div>
+                <input type="hidden" name="content" id="content">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">保存</button>
+                <a href="/admin/dashboard" class="btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script>
+    var quill = new Quill('#editor-container', {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ 'header': [1, 2, 3, false] }],
+                [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                [{ 'color': [] }, { 'background': [] }],
+                ['link', 'image'],
+                ['clean']
+            ]
+        },
+        placeholder: '在这里输入文章内容...'
+    });
+
+    document.querySelector('.edit-form').onsubmit = function() {
+        document.getElementById('content').value = quill.root.innerHTML;
+    };
+</script>
+{% endblock %}

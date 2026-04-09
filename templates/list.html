@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}文章列表 - 小智的博客{% endblock %}
+
+{% block content %}
+<section class="list-header">
+    <h1>文章列表</h1>
+</section>
+
+<div class="list-container">
+    <aside class="sidebar">
+        <h3>分类筛选</h3>
+        <ul class="category-list">
+            <li><a href="/list" class="{% if not selected_category %}active{% endif %}">全部</a></li>
+            {% for cat in categories %}
+            <li><a href="/list?category={{ cat }}" class="{% if selected_category == cat %}active{% endif %}">{{ cat }}</a></li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <div class="articles-list">
+        {% for article in articles %}
+        <a href="/article/{{ article.id }}" class="list-article-link">
+            <article class="list-article">
+                {% if article.cover_image %}
+                <div class="list-image">
+                    <img src="{{ article.cover_image }}" alt="{{ article.title }}">
+                </div>
+                {% endif %}
+                <div class="list-content">
+                    <span class="list-category">{{ article.category }}</span>
+                    <h2 class="list-title">{{ article.title }}</h2>
+                    <p class="list-excerpt">{{ article.content | striptags | truncate(150) }}</p>
+                    <span class="list-date">{{ article.created_at.strftime('%Y-%m-%d') }}</span>
+                </div>
+            </article>
+        </a>
+        {% else %}
+        <div class="empty-state">
+            <p>该分类下暂无文章</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
