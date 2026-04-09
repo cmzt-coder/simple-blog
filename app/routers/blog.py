@@ -27,19 +27,22 @@ def extract_toc(html_content: str) -> list:
     """从 HTML 内容中提取目录结构"""
     toc = []
     # 匹配 h2 和 h3 标签
-    headings = re.findall(r'<h([23])[^>]*>(.*?)</h[23]>', html_content, re.DOTALL)
+    headings = re.findall(r'<h([23])(?:[^>]*)>(.*?)</h[23]>', html_content, re.DOTALL)
     
     for level, text in headings:
         # 清理标签获取纯文本
         clean_text = re.sub(r'<[^>]+>', '', text).strip()
         if clean_text:
-            anchor = re.sub(r'[^\w\s-]', '', clean_text)
-            anchor = re.sub(r'\s+', '-', anchor).lower()
-            toc.append({
-                'level': int(level),
-                'text': clean_text,
-                'anchor': anchor
-            })
+            # 生成锚点ID：只保留字母、数字、连字符
+            anchor = re.sub(r'[^a-zA-Z0-9\u4e00-\u9fff-]', '', clean_text)
+            anchor = re.sub(r'[\s_]+', '-', anchor).strip('-')
+            anchor = anchor.lower()
+            if anchor:
+                toc.append({
+                    'level': int(level),
+                    'text': clean_text,
+                    'anchor': anchor
+                })
     
     return toc
 
@@ -106,6 +109,27 @@ async def about(request: Request):
     return request.app.state.jinja_env.get_template("about.html").render(request=request)
 
 
+@router.get("/search", response_class=HTMLResponse)
+async def search_page(q: str = Query(None), db: Session = Depends(get_db)):
+    """搜索结果页面"""
+    categories = db.query(Article.category).filter(Article.is_published == True).distinct().all()
+    categories = [c[0] for c in categories]
+    
+    articles = []
+    if q:
+        articles = db.query(Article).filter(
+            Article.is_published == True,
+            (Article.title.contains(q) | Article.content.contains(q) | Article.summary.contains(q))
+        ).order_by(Article.created_at.desc()).all()
+    
+    return request.app.state.jinja_env.get_template("search.html").render(
+        request=request,
+        articles=articles,
+        categories=categories,
+        query=q
+    )
+
+
 @router.get("/article/{article_id}", response_class=HTMLResponse)
 async def article_detail(article_id: int, request: Request, db: Session = Depends(get_db)):
     article = db.query(Article).filter(Article.id == article_id, Article.is_published == True).first()
@@ -126,12 +150,21 @@ async def article_detail(article_id: int, request: Request, db: Session = Depend
     def add_heading_ids(html):
         def replacer(match):
             level = match.group(1)
-            text = match.group(2)
+            full_tag = match.group(2)
+            text = match.group(3)
             clean_text = re.sub(r'<[^>]+>', '', text).strip()
-            anchor = re.sub(r'[^\w\s-]', '', clean_text)
-            anchor = re.sub(r'\s+', '-', anchor).lower()
+            # 生成锚点ID：只保留字母、数字、连字符、下划线
+            anchor = re.sub(r'[^a-zA-Z0-9\u4e00-\u9fff_-]', '', clean_text)
+            anchor = re.sub(r'[\s]+', '-', anchor).strip('-')
+            anchor = anchor.lower()
+            if not anchor:
+                return full_tag
+            # 检查是否已经有 id 属性
+            if 'id=' in full_tag:
+                return full_tag
+            # 在 > 前插入 id 属性
             return f'<h{level} id="{anchor}">{text}</h{level}>'
-        return re.sub(r'<h([23])([^>]*)>(.*?)</h[23]>', replacer, html, flags=re.DOTALL)
+        return re.sub(r'<h([23])([^>]*>)(.*?)</h[23]>', replacer, html, flags=re.DOTALL)
     
     article_content = add_heading_ids(article.content)
     

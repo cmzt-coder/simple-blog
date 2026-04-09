@@ -11,59 +11,61 @@
     </p>
 </section>
 
-<div style="display: flex; gap: 2rem;">
-    <div style="flex: 1;">
-        <section class="articles-section">
-            <h2 class="section-title">最新文章</h2>
-            
-            {% if categories %}
-            <div class="search-container">
-                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input type="text" class="search-input" placeholder="搜索文章...">
-                <div class="search-results"></div>
-            </div>
-            {% endif %}
+{# 搜索框 - 移到最上方 #}
+{% if categories %}
+<div class="search-container" style="max-width: 800px; margin: 0 auto 2rem;">
+    <form action="/search" method="get" style="display: flex; align-items: center; gap: 0.5rem;">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="position: absolute; left: 1.25rem;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" name="q" class="search-input" placeholder="搜索文章..." required>
+        <button type="submit" class="btn-primary" style="padding: 0.75rem 1.25rem;">搜索</button>
+    </form>
+</div>
+{% endif %}
 
-            <div class="articles-grid" id="articles-grid">
-                {% for article in articles %}
-                <a href="/article/{{ article.id }}" class="article-card-link">
-                    <article class="article-card">
-                        {% if article.cover_image %}
-                        <div class="card-image">
-                            <img src="{{ article.cover_image }}" alt="{{ article.title }}">
+{# 主内容区域 - 文章和热门文章顶部对齐 #}
+<div class="index-container">
+    {# 文章列表 #}
+    <section class="articles-section">
+        <h2 class="section-title">最新文章</h2>
+        <div class="articles-grid" id="articles-grid">
+            {% for article in articles %}
+            <a href="/article/{{ article.id }}" class="article-card-link">
+                <article class="article-card">
+                    {% if article.cover_image %}
+                    <div class="card-image">
+                        <img src="{{ article.cover_image }}" alt="{{ article.title }}">
+                    </div>
+                    {% endif %}
+                    <div class="card-content">
+                        <span class="card-category">{{ article.category }}</span>
+                        <h3 class="card-title">{{ article.title }}</h3>
+                        <p class="card-excerpt">{{ (article.summary or article.content | striptags)[:100] }}...</p>
+                        <div class="card-meta">
+                            <span class="card-date">{{ article.created_at.strftime('%Y-%m-%d') }}</span>
+                            <span class="card-views">👁 {{ article.view_count }}</span>
                         </div>
-                        {% endif %}
-                        <div class="card-content">
-                            <span class="card-category">{{ article.category }}</span>
-                            <h3 class="card-title">{{ article.title }}</h3>
-                            <p class="card-excerpt">{{ (article.summary or article.content | striptags)[:100] }}...</p>
-                            <div class="card-meta">
-                                <span class="card-date">{{ article.created_at.strftime('%Y-%m-%d') }}</span>
-                                <span class="card-views">👁 {{ article.view_count }}</span>
-                            </div>
-                        </div>
-                    </article>
-                </a>
-                {% else %}
-                <div class="empty-state" style="grid-column: 1 / -1;">
-                    <div class="empty-illustration">📝</div>
-                    <h3>暂无文章</h3>
-                    <p><a href="/admin/login">去后台发布</a>一篇吧！</p>
-                </div>
-                {% endfor %}
+                    </div>
+                </article>
+            </a>
+            {% else %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-illustration">📝</div>
+                <h3>暂无文章</h3>
+                <p><a href="/admin/login">去后台发布</a>一篇吧！</p>
             </div>
-            
-            {% if has_more %}
-            <button class="load-more" id="load-more" data-page="1">加载更多</button>
-            {% endif %}
-        </section>
-    </div>
-    
+            {% endfor %}
+        </div>
+        
+        {% if has_more %}
+        <button class="load-more" id="load-more" data-page="1">加载更多</button>
+        {% endif %}
+    </section>
+
     {# 热门文章侧边栏 #}
     {% if popular_articles %}
-    <aside style="width: 280px; flex-shrink: 0;">
+    <aside class="sidebar-popular-container">
         <div class="sidebar-popular">
             <h3>🔥 热门文章</h3>
             <ul class="popular-list">
