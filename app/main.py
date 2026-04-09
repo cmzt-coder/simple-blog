@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from app.config import BASE_DIR, UPLOAD_DIR
 from app.database import engine, Base
 from app.models import Article, Admin
-from app.routers import blog, admin
+from app.routers import blog, admin, sitemap, rss
 
 
 @asynccontextmanager
@@ -45,6 +45,8 @@ app.state.admin_sessions = {}
 # Include routers
 app.include_router(blog.router)
 app.include_router(admin.router)
+app.include_router(sitemap.router)
+app.include_router(rss.router)
 
 
 if __name__ == "__main__":

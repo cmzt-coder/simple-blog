@@ -7,39 +7,78 @@
     <h1>文章列表</h1>
 </section>
 
-<div class="list-container">
-    <aside class="sidebar">
-        <h3>分类筛选</h3>
-        <ul class="category-list">
-            <li><a href="/list" class="{% if not selected_category %}active{% endif %}">全部</a></li>
-            {% for cat in categories %}
-            <li><a href="/list?category={{ cat }}" class="{% if selected_category == cat %}active{% endif %}">{{ cat }}</a></li>
+<div style="display: flex; gap: 2rem;">
+    <div style="flex: 1;">
+        <div class="articles-list" id="articles-list">
+            {% for article in articles %}
+            <a href="/article/{{ article.id }}" class="list-article-link">
+                <article class="list-article">
+                    {% if article.cover_image %}
+                    <div class="list-image">
+                        <img src="{{ article.cover_image }}" alt="{{ article.title }}">
+                    </div>
+                    {% endif %}
+                    <div class="list-content">
+                        <span class="list-category">{{ article.category }}</span>
+                        <h2 class="list-title">{{ article.title }}</h2>
+                        <p class="list-excerpt">{{ (article.summary or article.content | striptags)[:150] }}...</p>
+                        <span class="list-date">{{ article.created_at.strftime('%Y-%m-%d') }} · 阅读 {{ article.view_count }}</span>
+                    </div>
+                </article>
+            </a>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-illustration">📭</div>
+                <h3>暂无文章</h3>
+                <p>该分类下还没有发布文章</p>
+            </div>
             {% endfor %}
-        </ul>
-    </aside>
-
-    <div class="articles-list">
-        {% for article in articles %}
-        <a href="/article/{{ article.id }}" class="list-article-link">
-            <article class="list-article">
-                {% if article.cover_image %}
-                <div class="list-image">
-                    <img src="{{ article.cover_image }}" alt="{{ article.title }}">
-                </div>
-                {% endif %}
-                <div class="list-content">
-                    <span class="list-category">{{ article.category }}</span>
-                    <h2 class="list-title">{{ article.title }}</h2>
-                    <p class="list-excerpt">{{ article.content | striptags | truncate(150) }}</p>
-                    <span class="list-date">{{ article.created_at.strftime('%Y-%m-%d') }}</span>
-                </div>
-            </article>
-        </a>
-        {% else %}
-        <div class="empty-state">
-            <p>该分类下暂无文章</p>
         </div>
-        {% endfor %}
+
+        {% if total_pages > 1 %}
+        <div class="pagination" style="text-align: center; margin-top: 2rem;">
+            {% if current_page > 1 %}
+            <a href="/list?page={{ current_page - 1 }}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn-secondary">上一页</a>
+            {% endif %}
+            <span style="padding: 0.75rem 1rem; color: var(--text-secondary);">
+                第 {{ current_page }} / {{ total_pages }} 页
+            </span>
+            {% if has_more %}
+            <a href="/list?page={{ current_page + 1 }}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn-secondary">下一页</a>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
+    
+    {# 侧边栏 #}
+    <aside style="width: 280px; flex-shrink: 0;">
+        <div class="sidebar">
+            <h3>分类筛选</h3>
+            <ul class="category-list">
+                <li><a href="/list" class="{% if not selected_category %}active{% endif %}">全部</a></li>
+                {% for cat in categories %}
+                <li><a href="/list?category={{ cat }}" class="{% if selected_category == cat %}active{% endif %}">{{ cat }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        {# 热门文章 #}
+        {% if popular_articles %}
+        <div class="sidebar-popular">
+            <h3>🔥 热门文章</h3>
+            <ul class="popular-list">
+                {% for article in popular_articles %}
+                <li class="popular-item">
+                    <span class="popular-rank">{{ loop.index }}</span>
+                    <div class="popular-info">
+                        <a href="/article/{{ article.id }}">{{ article.title }}</a>
+                        <span class="popular-views">{{ article.view_count }} 次阅读</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </aside>
 </div>
 {% endblock %}

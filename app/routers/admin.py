@@ -1,4 +1,5 @@
 import os
+import json
 import hashlib
 import secrets
 from fastapi import APIRouter, Depends, Request, HTTPException, Form, File, UploadFile
@@ -93,7 +94,9 @@ async def publish(
     request: Request,
     title: str = Form(...),
     content: str = Form(...),
+    summary: str = Form(""),
     category: str = Form(...),
+    tags: str = Form(""),
     cover_image: UploadFile = File(None),
     db: Session = Depends(get_db)
 ):
@@ -101,6 +104,9 @@ async def publish(
         admin = get_current_admin(request, db)
     except HTTPException as e:
         return RedirectResponse(url="/admin/login", status_code=302)
+    
+    # 处理标签
+    tag_list = [t.strip() for t in tags.split(",") if t.strip()] if tags else []
     
     cover_path = None
     if cover_image and cover_image.filename:
@@ -114,7 +120,9 @@ async def publish(
     article = Article(
         title=title,
         content=content,
+        summary=summary or None,
         category=category,
+        tags=tag_list if tag_list else None,
         cover_image=cover_path
     )
     db.add(article)
@@ -145,7 +153,9 @@ async def edit(
     request: Request,
     title: str = Form(...),
     content: str = Form(...),
+    summary: str = Form(""),
     category: str = Form(...),
+    tags: str = Form(""),
     cover_image: UploadFile = File(None),
     db: Session = Depends(get_db)
 ):
@@ -158,9 +168,14 @@ async def edit(
     if not article:
         raise HTTPException(status_code=404, detail="文章不存在")
     
+    # 处理标签
+    tag_list = [t.strip() for t in tags.split(",") if t.strip()] if tags else []
+    
     article.title = title
     article.content = content
+    article.summary = summary or None
     article.category = category
+    article.tags = tag_list if tag_list else None
     
     if cover_image and cover_image.filename:
         filename = f"{secrets.token_hex(8)}_{cover_image.filename}"

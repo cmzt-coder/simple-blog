@@ -2,7 +2,37 @@
 
 {% block title %}{{ article.title }} - 小智的博客{% endblock %}
 
+{% block description %}{{ article.summary or article.content | striptags | truncate(150) }}{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_description %}{{ article.summary or article.content | striptags | truncate(150) }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ article.cover_image if article.cover_image else '/static/pwa/og-image.png' }}{% endblock %}
+{% block twitter_title %}{{ article.title }}{% endblock %}
+{% block twitter_description %}{{ article.summary or article.content | striptags | truncate(150) }}{% endblock %}
+{% block twitter_image %}{{ article.cover_image if article.cover_image else '/static/pwa/og-image.png' }}{% endblock %}
+
 {% block content %}
+{# JSON-LD 结构化数据 #}
+<script type="application/ld+json">
+{{ json_ld | safe }}
+</script>
+
+{# 文章目录 #}
+{% if toc %}
+<nav class="toc-container visible" id="toc">
+    <div class="toc-title">📑 文章目录</div>
+    <ul class="toc-list">
+        {% for item in toc %}
+        <li>
+            <a href="#{{ item.anchor }}" class="{% if item.level == 3 %}toc-h3{% endif %}">
+                {{ item.text }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+
 <article class="detail-page">
     <div class="detail-header">
         <a href="/list" class="back-link">← 返回列表</a>
@@ -19,14 +49,100 @@
 
     <div class="detail-meta">
         <span class="detail-date">{{ article.created_at.strftime('%Y年%m月%d日') }}</span>
+        <span class="detail-views">👁 {{ article.view_count }} 次阅读</span>
+        <span class="read-time">⏱ {{ read_time }} 分钟阅读</span>
     </div>
 
+    {% if article.tags %}
+    <div class="tags-container">
+        {% for tag in article.tags %}
+        <span class="tag-item"># {{ tag }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <div class="detail-content">
-        {{ article.content | safe }}
+        {{ article_content | safe }}
     </div>
 
     <div class="detail-footer">
-        <a href="/list" class="btn-secondary">← 返回列表</a>
+        {% if prev_article or next_article %}
+        <div class="detail-nav">
+            {% if prev_article %}
+            <a href="/article/{{ prev_article.id }}">
+                <span>上一篇</span>
+                {{ prev_article.title }}
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
+            {% if next_article %}
+            <a href="/article/{{ next_article.id }}" class="nav-next">
+                <span>下一篇</span>
+                {{ next_article.title }}
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
+
+    {% if related_articles %}
+    <div class="related-articles">
+        <h3>📌 相关文章</h3>
+        <div class="related-grid">
+            {% for related in related_articles %}
+            <a href="/article/{{ related.id }}" class="related-card">
+                <h4>{{ related.title }}</h4>
+                <span>{{ related.created_at.strftime('%Y-%m-%d') }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 </article>
+
+{# TOC 滚动高亮脚本 #}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tocLinks = document.querySelectorAll('.toc-list a');
+    const headings = document.querySelectorAll('.detail-content h2, .detail-content h3');
+    
+    if (tocLinks.length === 0 || headings.length === 0) return;
+    
+    // 监听滚动，更新目录高亮
+    function updateActiveLink() {
+        let currentId = '';
+        
+        headings.forEach(heading => {
+            const rect = heading.getBoundingClientRect();
+            if (rect.top <= 150) {
+                currentId = heading.id;
+            }
+        });
+        
+        tocLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + currentId) {
+                link.classList.add('active');
+            }
+        });
+    }
+    
+    window.addEventListener('scroll', updateActiveLink);
+    
+    // 平滑滚动到锚点
+    tocLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            const target = document.getElementById(targetId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+});
+</script>
 {% endblock %}
