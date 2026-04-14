@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}项目列表 - Token{% endblock %}
+
+{% block content %}
+<section class="list-header">
+    <h1>🚀 项目展示</h1>
+</section>
+
+<div class="projects-container">
+    {% for project in projects %}
+    <a href="/project/{{ project.id }}" class="project-card-link">
+        <article class="project-card">
+            {% if project.cover_image %}
+            <div class="project-cover">
+                <img src="{{ project.cover_image }}" alt="{{ project.name }}">
+            </div>
+            {% else %}
+            <div class="project-cover" style="display: flex; align-items: center; justify-content: center; background: var(--glass-bg);">
+                <span style="font-size: 4rem;">🚀</span>
+            </div>
+            {% endif %}
+            <div class="project-content">
+                <h2 class="project-name">{{ project.name }}</h2>
+                <p class="project-desc">{{ project.description or '暂无描述' }}</p>
+                {% if project.tech_stack %}
+                <div class="project-tags">
+                    {% for tag in project.tech_stack %}
+                    <span class="tag">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="project-meta">
+                    <span class="project-stars">⭐ {{ project.github_stars }}</span>
+                    <span class="project-views">👁 {{ project.view_count }}</span>
+                    <span class="project-date">{{ project.created_at.strftime('%Y-%m-%d') }}</span>
+                </div>
+            </div>
+        </article>
+    </a>
+    {% else %}
+    <div class="empty-state" style="grid-column: 1 / -1;">
+        <div class="empty-illustration">🚀</div>
+        <h3>暂无项目</h3>
+        <p>去后台添加一个吧！</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination" style="text-align: center; margin-top: 2rem;">
+    {% if current_page > 1 %}
+    <a href="/projects?page={{ current_page - 1 }}" class="btn-secondary">上一页</a>
+    {% endif %}
+    <span style="padding: 0.75rem 1rem; color: var(--text-secondary);">
+        第 {{ current_page }} / {{ total_pages }} 页
+    </span>
+    {% if has_more %}
+    <a href="/projects?page={{ current_page + 1 }}" class="btn-secondary">下一页</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

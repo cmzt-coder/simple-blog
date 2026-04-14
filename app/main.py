@@ -6,8 +6,8 @@ from contextlib import asynccontextmanager
 
 from app.config import BASE_DIR, UPLOAD_DIR
 from app.database import engine, Base
-from app.models import Article, Admin
-from app.routers import blog, admin, sitemap, rss
+from app.models import Article, Project, Admin
+from app.routers import blog, admin, sitemap, rss, project
 
 
 @asynccontextmanager
@@ -32,7 +32,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Simple Blog", lifespan=lifespan)
+app = FastAPI(title="Token", lifespan=lifespan)
 
 # Static files
 app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
@@ -44,6 +44,7 @@ app.state.admin_sessions = {}
 
 # Include routers
 app.include_router(blog.router)
+app.include_router(project.router)
 app.include_router(admin.router)
 app.include_router(sitemap.router)
 app.include_router(rss.router)

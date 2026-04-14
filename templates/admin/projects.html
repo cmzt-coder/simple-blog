@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}项目管理 - Token{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <aside class="admin-sidebar">
+        <h2>管理后台</h2>
+        <nav class="admin-nav">
+            <a href="/admin/dashboard" class="admin-link">文章管理</a>
+            <a href="/admin/projects" class="admin-link active">项目管理</a>
+            <a href="/admin/publish" class="admin-link">发布文章</a>
+            <a href="/admin/project/publish" class="admin-link">发布项目</a>
+            <a href="/" class="admin-link">返回前台</a>
+            <a href="/admin/logout" class="admin-link">退出登录</a>
+        </nav>
+    </aside>
+
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1 style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem;">项目管理</h1>
+            <a href="/admin/project/publish" class="btn-primary">发布新项目</a>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>项目名称</th>
+                    <th>GitHub</th>
+                    <th>Stars</th>
+                    <th>发布时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                <tr>
+                    <td>{{ project.id }}</td>
+                    <td>{{ project.name }}</td>
+                    <td>
+                        {% if project.github_url %}
+                        <a href="{{ project.github_url }}" target="_blank" style="color: var(--accent-cyan);">🔗</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>⭐ {{ project.github_stars }}</td>
+                    <td>{{ project.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td class="actions">
+                        <a href="/project/{{ project.id }}" target="_blank" class="btn-edit">预览</a>
+                        <a href="/admin/project/edit/{{ project.id }}" class="btn-edit">编辑</a>
+                        <a href="/admin/project/delete/{{ project.id }}" class="btn-delete" onclick="return confirm('确定要删除这个项目吗？')">删除</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">暂无项目，<a href="/admin/project/publish">去发布</a>一个吧！</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

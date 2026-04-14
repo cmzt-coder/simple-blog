@@ -5,7 +5,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from app.database import get_db
-from app.models import Article
+from app.models import Article, Project
 
 router = APIRouter(prefix="", tags=["blog"])
 
@@ -49,8 +49,9 @@ def extract_toc(html_content: str) -> list:
 
 @router.get("/", response_class=HTMLResponse)
 async def home(request: Request, db: Session = Depends(get_db)):
+    # 获取最新文章
     articles = db.query(Article).filter(Article.is_published == True).order_by(Article.created_at.desc()).limit(PER_PAGE).all()
-    total = db.query(Article).filter(Article.is_published == True).count()
+    total_articles = db.query(Article).filter(Article.is_published == True).count()
     
     # 获取所有分类
     categories = db.query(Article.category).filter(Article.is_published == True).distinct().all()
@@ -61,12 +62,24 @@ async def home(request: Request, db: Session = Depends(get_db)):
         Article.is_published == True
     ).order_by(Article.view_count.desc()).limit(5).all()
     
+    # 获取最新项目
+    projects = db.query(Project).filter(Project.is_published == True).order_by(Project.created_at.desc()).limit(PER_PAGE).all()
+    total_projects = db.query(Project).filter(Project.is_published == True).count()
+    
+    # 获取热门项目
+    popular_projects = db.query(Project).filter(
+        Project.is_published == True
+    ).order_by(Project.view_count.desc()).limit(5).all()
+    
     return request.app.state.jinja_env.get_template("index.html").render(
         request=request, 
         articles=articles, 
         categories=categories, 
-        has_more=total > PER_PAGE,
-        popular_articles=popular_articles
+        has_more_articles=total_articles > PER_PAGE,
+        popular_articles=popular_articles,
+        projects=projects,
+        has_more_projects=total_projects > PER_PAGE,
+        popular_projects=popular_projects
     )
 
 

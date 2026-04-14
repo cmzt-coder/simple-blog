@@ -6,8 +6,9 @@ from fastapi import APIRouter, Depends, Request, HTTPException, Form, File, Uplo
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.models import Article, Admin
+from app.models import Article, Project, Admin
 from app.schemas import ArticleCreate
+from app.routers.project import fetch_github_stars
 from app.config import UPLOAD_DIR
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -202,3 +203,165 @@ async def delete(article_id: int, request: Request, db: Session = Depends(get_db
         db.commit()
     
     return RedirectResponse(url="/admin/dashboard", status_code=302)
+
+
+# ==================== 项目管理 ====================
+
+@router.get("/projects", response_class=HTMLResponse)
+async def admin_projects(request: Request, db: Session = Depends(get_db)):
+    """项目管理页"""
+    try:
+        admin = get_current_admin(request, db)
+    except HTTPException as e:
+        return RedirectResponse(url="/admin/login", status_code=302)
+    
+    projects = db.query(Project).order_by(Project.created_at.desc()).all()
+    return request.app.state.jinja_env.get_template("admin/projects.html").render(
+        request=request, projects=projects, admin=admin
+    )
+
+
+@router.get("/project/publish", response_class=HTMLResponse)
+async def publish_project_page(request: Request, db: Session = Depends(get_db)):
+    """发布项目页"""
+    try:
+        admin = get_current_admin(request, db)
+    except HTTPException as e:
+        return RedirectResponse(url="/admin/login", status_code=302)
+    
+    return request.app.state.jinja_env.get_template("admin/project_edit.html").render(
+        request=request, project=None, admin=admin
+    )
+
+
+@router.post("/project/publish")
+async def publish_project(
+    request: Request,
+    name: str = Form(...),
+    description: str = Form(""),
+    github_url: str = Form(""),
+    live_url: str = Form(""),
+    tech_stack: str = Form(""),
+    detailed_intro: str = Form(""),
+    cover_image: UploadFile = File(None),
+    db: Session = Depends(get_db)
+):
+    """发布项目"""
+    try:
+        admin = get_current_admin(request, db)
+    except HTTPException as e:
+        return RedirectResponse(url="/admin/login", status_code=302)
+    
+    # 处理技术栈
+    tech_list = [t.strip() for t in tech_stack.split(",") if t.strip()] if tech_stack else []
+    
+    # 处理封面图
+    cover_path = None
+    if cover_image and cover_image.filename:
+        filename = f"{secrets.token_hex(8)}_{cover_image.filename}"
+        filepath = os.path.join(UPLOAD_DIR, filename)
+        os.makedirs(UPLOAD_DIR, exist_ok=True)
+        with open(filepath, "wb") as f:
+            f.write(cover_image.file.read())
+        cover_path = f"/static/uploads/{filename}"
+    
+    # 自动获取 GitHub stars
+    github_stars = fetch_github_stars(github_url) if github_url else 0
+    
+    project = Project(
+        name=name,
+        description=description or None,
+        github_url=github_url or None,
+        live_url=live_url or None,
+        tech_stack=tech_list if tech_list else None,
+        detailed_intro=detailed_intro or None,
+        cover_image=cover_path,
+        github_stars=github_stars
+    )
+    db.add(project)
+    db.commit()
+    
+    return RedirectResponse(url="/admin/projects", status_code=302)
+
+
+@router.get("/project/edit/{project_id}", response_class=HTMLResponse)
+async def edit_project_page(project_id: int, request: Request, db: Session = Depends(get_db)):
+    """编辑项目页"""
+    try:
+        admin = get_current_admin(request, db)
+    except HTTPException as e:
+        return RedirectResponse(url="/admin/login", status_code=302)
+    
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(status_code=404, detail="项目不存在")
+    
+    return request.app.state.jinja_env.get_template("admin/project_edit.html").render(
+        request=request, project=project, admin=admin
+    )
+
+
+@router.post("/project/edit/{project_id}")
+async def edit_project(
+    project_id: int,
+    request: Request,
+    name: str = Form(...),
+    description: str = Form(""),
+    github_url: str = Form(""),
+    live_url: str = Form(""),
+    tech_stack: str = Form(""),
+    detailed_intro: str = Form(""),
+    cover_image: UploadFile = File(None),
+    db: Session = Depends(get_db)
+):
+    """编辑项目"""
+    try:
+        admin = get_current_admin(request, db)
+    except HTTPException as e:
+        return RedirectResponse(url="/admin/login", status_code=302)
+    
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(status_code=404, detail="项目不存在")
+    
+    # 处理技术栈
+    tech_list = [t.strip() for t in tech_stack.split(",") if t.strip()] if tech_stack else []
+    
+    # 处理封面图
+    if cover_image and cover_image.filename:
+        filename = f"{secrets.token_hex(8)}_{cover_image.filename}"
+        filepath = os.path.join(UPLOAD_DIR, filename)
+        os.makedirs(UPLOAD_DIR, exist_ok=True)
+        with open(filepath, "wb") as f:
+            f.write(cover_image.file.read())
+        project.cover_image = f"/static/uploads/{filename}"
+    
+    # 更新 GitHub stars
+    if github_url:
+        project.github_stars = fetch_github_stars(github_url)
+    
+    project.name = name
+    project.description = description or None
+    project.github_url = github_url or None
+    project.live_url = live_url or None
+    project.tech_stack = tech_list if tech_list else None
+    project.detailed_intro = detailed_intro or None
+    
+    db.commit()
+    return RedirectResponse(url="/admin/projects", status_code=302)
+
+
+@router.get("/project/delete/{project_id}")
+async def delete_project(project_id: int, request: Request, db: Session = Depends(get_db)):
+    """删除项目"""
+    try:
+        admin = get_current_admin(request, db)
+    except HTTPException as e:
+        return RedirectResponse(url="/admin/login", status_code=302)
+    
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if project:
+        db.delete(project)
+        db.commit()
+    
+    return RedirectResponse(url="/admin/projects", status_code=302)
